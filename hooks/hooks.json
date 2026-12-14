@@ -30,16 +30,6 @@
                     "description": "Track chain state and pending gates",
                     "timeout": 5000
                 }]
-            },
-            {
-                "matcher": "write_file|replace|bash|task_tool",
-                "hooks": [{
-                    "name": "ralph-context-tracker",
-                    "type": "command",
-                    "command": "python3 ${extensionPath}${/}hooks${/}ralph-context-tracker.py",
-                    "description": "Track file changes and tool usage for Ralph loops",
-                    "timeout": 5000
-                }]
             }
         ],
         "PreCompress": [{
