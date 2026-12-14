@@ -50,12 +50,11 @@ You should see the model call `prompt_engine` with the correct syntax.
 
 | `SessionEnd` | `Stop` | Graceful shutdown | Implemented |
 | `BeforeTool` | `PreToolUse` | Pre-execution gate blocking | Implemented |
-| `AfterTool` (dual) | `PostToolUse` (Edit/Write/Bash) | Ralph context tracking | Implemented |
 | — | `SubagentStop` | Sub-agent gate enforcement | **Not available** |
 
 ### Hook Parity with Claude Code
 
-Gemini CLI covers all closeable hook gaps: syntax detection, chain tracking, gate enforcement, context tracking, and compression. Skill catalog injection is handled by the global `session-skills` hook from the core `claude-prompts` installation. One gap remains:
+Gemini CLI covers all closeable hook gaps: syntax detection, chain tracking, gate enforcement, and compression. Skill catalog injection is handled by the global `session-skills` hook from the core `claude-prompts` installation. One gap remains:
 
 | Gap | Gemini Support | Impact |
 |-----|---------------|--------|

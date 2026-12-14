@@ -1,6 +1,6 @@
 # Gemini Prompts Hooks
 
-Hooks for Gemini CLI that provide syntax detection, chain tracking, gate enforcement, and context tracking.
+Hooks for Gemini CLI that provide syntax detection, chain tracking, and gate enforcement.
 
 ## Why Hooks?
 
@@ -10,7 +10,6 @@ Hooks for Gemini CLI that provide syntax detection, chain tracking, gate enforce
 | User forgets to continue chain | `after-tool.py` injects chain progress reminder |
 | Gate review skipped | `after-tool.py` reminds: `gate_verdict` `{"overall": "PASS\|FAIL", "rationale": "..."}` |
 | FAIL verdict executed anyway | `gate-enforce.py` blocks prompt_engine with deny decision |
-| Ralph loop loses file context | `ralph-context-tracker.py` records edits/commands silently |
 
 | Session state bloat | `pre-compact.py` cleans up before compression |
 
@@ -53,14 +52,13 @@ hooks/
 ├── before-agent.py            # BeforeAgent (syntax detection)
 ├── gate-enforce.py            # BeforeTool (gate verdict enforcement)
 ├── after-tool.py              # AfterTool:prompt_engine (chain/gate tracking)
-├── ralph-context-tracker.py   # AfterTool:edit/write/bash (Ralph context)
 
 ├── pre-compact.py             # PreCompress (session cleanup)
 ├── stop.py                    # SessionEnd (graceful shutdown)
 └── lib -> ../node_modules/claude-prompts/hooks/lib  # Shared utilities
 ```
 
-**Shared utilities** (`lib/`) are symlinked to the `claude-prompts` npm package, providing `session_state`, `session_tracker`, `lesson_extractor`, `workspace`, and `cache_manager` modules.
+**Shared utilities** (`lib/`) are symlinked to the `claude-prompts` npm package, providing `session_state`, `session_tracker`, `workspace`, and `cache_manager` modules.
 
 Runtime state is SQLite-backed:
 - `runtime-state/hooks-state.db` (`chain_session_state`, `ralph_session_state`)
@@ -74,7 +72,6 @@ Runtime state is SQLite-backed:
 | `BeforeAgent` | `UserPromptSubmit` | `before-agent.py` | Detect `>>prompt` syntax |
 | `BeforeTool` | `PreToolUse` | `gate-enforce.py` | Block FAIL verdicts / missing gate responses |
 | `AfterTool` | `PostToolUse` | `after-tool.py` | Track chain state, gate reminders |
-| `AfterTool` | `PostToolUse` | `ralph-context-tracker.py` | Track file/command changes for Ralph |
 | `PreCompress` | `PreCompact` | `pre-compact.py` | Preserve state across compression |
 | `SessionEnd` | `Stop` | `stop.py` | Shell verification loop control |
 
@@ -94,14 +91,11 @@ Hooks are configured in `hooks/hooks.json`:
       }]
     }],
     "AfterTool": [
-      { "matcher": "prompt_engine", "hooks": [{ "...": "chain-tracker" }] },
-      { "matcher": "write_file|replace|bash|task_tool", "hooks": [{ "...": "ralph-context-tracker" }] }
+      { "matcher": "prompt_engine", "hooks": [{ "...": "chain-tracker" }] }
     ]
   }
 }
 ```
-
-**Dual AfterTool matchers**: Two separate matcher entries fire independently — `prompt_engine` for chain/gate tracking, `write_file|replace|bash|task_tool` for Ralph context tracking.
 
 **Key differences from Claude Code:**
 
